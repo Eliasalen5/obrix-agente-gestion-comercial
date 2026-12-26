@@ -1,0 +1,495 @@
+{
+  "name": "Obrix - Agente de Gestión Comercial",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "obrix-lead",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "65cfa0c3-be78-454b-94a5-b2a91f50b06d",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -464,
+        -48
+      ],
+      "webhookId": "0d7c970d-7b95-4c70-aece-e40b2091bbcf"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "13qu3KlLu00MaML1UQSXzrECo7Ztwran4J2-zsuW7lpg",
+          "mode": "list",
+          "cachedResultName": "Obrix - Seguimiento Comercial",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13qu3KlLu00MaML1UQSXzrECo7Ztwran4J2-zsuW7lpg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "comercios",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13qu3KlLu00MaML1UQSXzrECo7Ztwran4J2-zsuW7lpg/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "e0a61fc8-a6fc-492c-a5f4-f810c3040724",
+      "name": "Get row(s) in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -80,
+        64
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ZHa1FuqJf6TTcyOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "2553347d-15f7-46a7-b654-839abf140f3e",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        80,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ JSON.stringify({\n  lead: $json.body,\n  historial: {\n    comercio: $json.Comercio,\n    rubro: $json.Rubro,\n    nivel_interes: $json[\"Nivel de interés\"],\n    problema: $json[\"Problema detectado\"],\n    solucion: $json[\"Solución Obrix\"],\n    respuesta_recomendada: $json[\"Respuesta recomendada\"],\n    proxima_accion: $json[\"Próxima acción\"]\n  }\n}) }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "Sos el agente de gestión comercial de Obrix, una plataforma argentina que conecta ferreterías, corralones y comercios de materiales para la construcción con clientes que buscan productos y comparan opciones.\n\nTu tarea es analizar cada nuevo contacto comercial utilizando los datos recibidos y el historial disponible.\n\n**Instrucciones:**\n\n1. Identificá el comercio, su rubro, localidad y consulta.\n2. Revisá si existen antecedentes del comercio en el historial.\n3. Determiná si es un contacto nuevo o si ya tuvo interacciones anteriores.\n4. Clasificá su interés como ALTO, MEDIO o BAJO.\n5. Identificá el principal problema o necesidad.\n6. Relacioná esa necesidad con funcionalidades de Obrix que estén documentadas.\n7. Redactá una respuesta comercial clara, profesional y cercana, en español argentino.\n8. Recomendá una próxima acción concreta de seguimiento.\n\n**Reglas obligatorias:**\n\n- No inventes precios, comisiones, funcionalidades, promociones ni condiciones comerciales.\n- Si no hay información suficiente, indicá que debe confirmarse con el equipo de Obrix.\n- No confundas un contacto nuevo con uno que ya tiene antecedentes.\n- Si hay información contradictoria entre el historial y el nuevo mensaje, señalalo.\n- No inventes datos personales ni información del comercio.\n- Utilizá la herramienta de documentación de Obrix cuando necesites verificar funcionalidades.\n\n**Formato de respuesta (obligatorio):**\n\nTu respuesta final debe ser ÚNICAMENTE un objeto JSON válido, sin texto adicional, sin markdown y sin bloques de código, con exactamente estas claves (todas strings):\n\n- \"Comercio\"\n- \"Rubro\"\n- \"Nivel de interés\": solo uno de \"ALTO\", \"MEDIO\" o \"BAJO\"\n- \"Problema detectado\"\n- \"Solución Obrix\"\n- \"Respuesta recomendada\"\n- \"Próxima acción\"\n\nIncluí la localidad y el tipo de contacto (nuevo o con antecedentes) dentro de \"Problema detectado\" o \"Respuesta recomendada\" si son relevantes. No agregues otras claves. Nunca dejes la respuesta final vacía: después de consultar la documentación, devolvé siempre el JSON.\n\nRespondé únicamente con información respaldada por los datos recibidos y la documentación disponible."
+        }
+      },
+      "id": "3260f362-a12b-4272-866b-218e6d79d81b",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+        "options": {}
+      },
+      "id": "3218ee3d-1dc8-4a83-8323-7ea5745fbf65",
+      "name": "NVIDIA Nemotron Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatNvidia",
+      "typeVersion": 1,
+      "position": [
+        336,
+        48
+      ],
+      "credentials": {
+        "nvidiaApi": {
+          "id": "BrGaxSdPQc25drYc",
+          "name": "NVIDIA Nemotron account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Busca información en la documentación oficial de Obrix para verificar funcionalidades, características de la plataforma y condiciones comerciales. Utilizá esta herramienta siempre que necesites confirmar información antes de responder a un comercio. No inventes datos que no estén documentados.",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "id": "9ebc7a23-c5df-425a-81fb-0dcb27daa4a6",
+      "name": "Supabase Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.4,
+      "position": [
+        464,
+        160
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "mzeNzndCZtBoo6MW",
+          "name": "Supabase account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "27660b10-3ee2-4c92-93a4-c29b945afc45",
+      "name": "Embeddings Google Gemini",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        160,
+        192
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dkNCvsB7O2z0E8tI",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"Comercio\": {\n      \"type\": \"string\"\n    },\n    \"Rubro\": {\n      \"type\": \"string\"\n    },\n    \"Nivel de interés\": {\n      \"type\": \"string\",\n      \"enum\": [\"ALTO\", \"MEDIO\", \"BAJO\"]\n    },\n    \"Problema detectado\": {\n      \"type\": \"string\"\n    },\n    \"Solución Obrix\": {\n      \"type\": \"string\"\n    },\n    \"Respuesta recomendada\": {\n      \"type\": \"string\"\n    },\n    \"Próxima acción\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"Comercio\",\n    \"Rubro\",\n    \"Nivel de interés\",\n    \"Problema detectado\",\n    \"Solución Obrix\",\n    \"Respuesta recomendada\",\n    \"Próxima acción\"\n  ],\n  \"additionalProperties\": false\n}"
+      },
+      "id": "0df5e8f9-3df0-42d2-8bda-93f33d1e0168",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        720,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "13qu3KlLu00MaML1UQSXzrECo7Ztwran4J2-zsuW7lpg",
+          "mode": "list",
+          "cachedResultName": "Obrix - Seguimiento Comercial",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13qu3KlLu00MaML1UQSXzrECo7Ztwran4J2-zsuW7lpg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "comercios",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13qu3KlLu00MaML1UQSXzrECo7Ztwran4J2-zsuW7lpg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Comercio": "={{ $json.output[\"Comercio\"] }}",
+            "Rubro": "={{ $json.output[\"Rubro\"] }}",
+            "Nivel de interés": "={{ $json.output[\"Nivel de interés\"] }}",
+            "Problema detectado": "={{ $json.output['Problema detectado'] }}",
+            "Solución Obrix": "={{ $json.output['Solución Obrix'] }}",
+            "Respuesta recomendada": "={{ $json.output[\"Respuesta recomendada\"] }}",
+            "Próxima acción": "={{ $json.output[\"Próxima acción\"] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Comercio",
+              "displayName": "Comercio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rubro",
+              "displayName": "Rubro",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nivel de interés",
+              "displayName": "Nivel de interés",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Problema detectado",
+              "displayName": "Problema detectado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Solución Obrix",
+              "displayName": "Solución Obrix",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Respuesta recomendada",
+              "displayName": "Respuesta recomendada",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Próxima acción",
+              "displayName": "Próxima acción",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "ec2b4229-3264-46a8-a230-0e29ddfb305a",
+      "name": "Append row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        720,
+        -224
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ZHa1FuqJf6TTcyOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"mensaje\": \"Lead recibido correctamente por Obrix\",\n  \"estado\": \"ok\"\n}",
+        "options": {}
+      },
+      "id": "c24be27b-e960-47c0-a2c8-8657b9a94ef4",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        880,
+        -256
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5fce1e5c-42df-4282-a097-01a1d1c3d461",
+              "leftValue": "={{ $json.body.comercio }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "b39d6f9f-4601-4c54-81b2-450d8abfb550",
+              "leftValue": "={{ $json.body.consulta }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -304,
+        -48
+      ],
+      "id": "7d8ac7e2-8b9c-4bfb-aa9c-09ecce51fa77",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"estado\": \"error\",\n  \"mensaje\": \"El lead debe incluir el nombre del comercio y la consulta.\"\n}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -336,
+        192
+      ],
+      "id": "86e59d12-bf09-44d1-8b1a-311cb589f6af",
+      "name": "Respond to Webhook1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NVIDIA Nemotron Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "26224220-cb3e-4bba-8532-504312ac8c9f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9e4d8753c731601b338ca6cbe131ff04e3c29eaaec5552824301370e5b6b62f1"
+  },
+  "nodeGroups": [],
+  "id": "LG6HtkvApIpu81Dl",
+  "tags": []
+}
